@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeRF 商品 3D 重建服务 - 材质编辑</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ NeRF 商品 3D 重建服务</h1>
+            <p class="subtitle">上传商品多角度照片，训练神经辐射场模型，支持实时材质编辑</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="card">
+                    <h2>📤 上传图片</h2>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <p>拖拽图片到此处或点击选择</p>
+                        <p class="hint">支持 JPG、PNG 格式，建议 8-20 张多角度照片</p>
+                        <input type="file" id="fileInput" multiple accept="image/*">
+                    </div>
+                    <div class="preview-grid" id="previewGrid"></div>
+                    <button class="btn btn-primary" id="uploadBtn" disabled>开始上传</button>
+                </div>
+
+                <div class="card" id="trainingCard" style="display: none;">
+                    <h2>🎯 训练配置</h2>
+                    <div class="form-group">
+                        <label>训练轮数:</label>
+                        <input type="number" id="epochsInput" value="300" min="50" max="2000">
+                    </div>
+                    <button class="btn btn-success" id="trainBtn">开始训练</button>
+                    
+                    <div class="progress-container" id="progressContainer" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progressText">0%</span>
+                            <span id="lossText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card material-card" id="materialCard" style="display: none;">
+                    <h2>🎨 材质编辑</h2>
+                    <div class="material-controls">
+                        <div class="control-group">
+                            <label>
+                                <span>环境光遮蔽 (AO)</span>
+                                <span class="value-display" id="aoValue">0.0</span>
+                            </label>
+                            <input type="range" id="aoSlider" min="0" max="1" step="0.01" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>金属度</span>
+                                <span class="value-display" id="metallicValue">原始</span>
+                            </label>
+                            <input type="range" id="metallicSlider" min="-1" max="1" step="0.01" value="-1">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>粗糙度</span>
+                                <span class="value-display" id="roughnessValue">原始</span>
+                            </label>
+                            <input type="range" id="roughnessSlider" min="-1" max="1" step="0.01" value="-1">
+                        </div>
+                    </div>
+                    <div class="material-presets">
+                        <button class="preset-btn" data-preset="original">🔄 重置</button>
+                        <button class="preset-btn" data-preset="metal">🔩 金属</button>
+                        <button class="preset-btn" data-preset="plastic">🎨 塑料</button>
+                        <button class="preset-btn" data-preset="glossy">💎 光滑</button>
+                        <button class="preset-btn" data-preset="matte">🧱 哑光</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card viewer-card">
+                    <h2>👁️ 3D 预览</h2>
+                    <div class="viewer-container">
+                        <div class="viewer-placeholder" id="viewerPlaceholder">
+                            <div class="placeholder-icon">🖼️</div>
+                            <p>训练完成后即可预览 3D 效果</p>
+                        </div>
+                        <img id="renderedImage" style="display: none;" alt="Rendered View">
+                        <canvas id="playerCanvas" style="display: none;"></canvas>
+                        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                            <div class="loading-spinner"></div>
+                            <p>渲染中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="controls" id="viewerControls" style="display: none;">
+                        <div class="control-group">
+                            <label>旋转角度</label>
+                            <input type="range" id="thetaSlider" min="0" max="6.28" step="0.01" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>俯仰角度</label>
+                            <input type="range" id="phiSlider" min="-1" max="1" step="0.01" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>距离</label>
+                            <input type="range" id="radiusSlider" min="2" max="8" step="0.1" value="4">
+                        </div>
+                        <div class="button-group">
+                            <button class="btn btn-secondary" id="playBtn">▶️ 播放旋转动画</button>
+                            <button class="btn btn-outline" id="renderBtn">🔄 重新渲染</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 会话信息</h2>
+                    <div id="sessionInfo">
+                        <p class="text-muted">暂无活动会话</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
